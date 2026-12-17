@@ -1,0 +1,1 @@
+# quiz-on-2-samuel-chapter-12-772
