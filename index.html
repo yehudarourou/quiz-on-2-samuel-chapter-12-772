@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>חידון שמואל ב פרק י"ב</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-grad-1: #0f172a;
+      --bg-grad-2: #1e3a8a;
+      --bg-grad-3: #3b82f6;
+      --glass-bg: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #eab308;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Heebo', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+      background-attachment: fixed;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 70px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fixed Logo Top-Right */
+    .logo-fixed {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      max-height: 54px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 4px 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 60px auto 20px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .progress-wrapper {
+      margin-bottom: 24px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: var(--success);
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: var(--danger);
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .input-group {
+      margin-bottom: 22px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 1.05rem;
+      outline: none;
+    }
+
+    .input-group input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Score Card */
+    .score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 16px auto 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 8px solid var(--success);
+      background: rgba(0, 0, 0, 0.2);
+      box-shadow: 0 0 30px rgba(0,0,0,0.25);
+    }
+
+    .score-circle .score-num {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-circle .score-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .score-green { border-color: var(--success); color: #86efac; }
+    .score-yellow { border-color: var(--warning); color: #fde047; }
+    .score-red { border-color: var(--danger); color: #fca5a5; }
+
+    .result-details {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .result-details h2 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .result-details p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .review-item {
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .review-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .badge-ok { background: rgba(34, 197, 94, 0.25); color: #86efac; }
+    .badge-err { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+
+    .hidden { display: none !important; }
+
+    footer {
+      position: fixed;
+      bottom: 12px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      .glass-card { padding: 22px 18px; }
+      .header h1 { font-size: 1.6rem; }
+      .question-text { font-size: 1.15rem; }
+      .option-btn { font-size: 0.98rem; padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <img src="logo.png" alt="לוגו" class="logo-fixed" onerror="this.style.display='none'">
+
+  <div class="container">
+    <!-- Start Screen -->
+    <div id="start-screen" class="glass-card">
+      <div class="header">
+        <h1>חידון שמואל ב פרק י"ב</h1>
+        <p>13 שאלות רב-ברירה לפי פשט הפסוקים</p>
+      </div>
+      <div class="input-group">
+        <label for="student-name">שם התלמיד/ה (להצגת התוצאה):</label>
+        <input type="text" id="student-name" placeholder="הקלידו את שמכם המלא...">
+      </div>
+      <div style="text-align: center;">
+        <button class="btn btn-primary" onclick="startQuiz()">התחלת החידון</button>
+      </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="glass-card hidden">
+      <div class="progress-wrapper">
+        <div class="progress-meta">
+          <span id="question-counter">שאלה 1 מתוך 13</span>
+          <span id="source-hint">שמואל ב פרק י"ב</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="question-text" class="question-text"></div>
+      <div id="options-list" class="options-list"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">הקודם</button>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">הבא</button>
+      </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="result-screen" class="glass-card hidden">
+      <div id="capture-area" style="padding: 12px; border-radius: 16px;">
+        <div class="header" style="margin-bottom: 10px;">
+          <h1>סיכום תוצאות</h1>
+          <p id="result-student-name"></p>
+        </div>
+        <div id="score-circle" class="score-circle">
+          <div id="score-num" class="score-num">0</div>
+          <div class="score-label">מתוך 100</div>
+        </div>
+        <div class="result-details">
+          <h2 id="result-title">כל הכבוד!</h2>
+          <p id="result-summary"></p>
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content: center; margin-top: 10px;">
+        <button class="btn btn-primary" onclick="openReview()">סקירת תשובות</button>
+        <button class="btn btn-secondary" onclick="downloadScore()">הורדת צילום ציון</button>
+        <button class="btn btn-secondary" onclick="restartQuiz()">התחלה מחדש</button>
+      </div>
+    </div>
+
+    <!-- Review Screen -->
+    <div id="review-screen" class="glass-card hidden">
+      <div class="header">
+        <h1>סקירת תשובות</h1>
+        <p id="review-counter"></p>
+      </div>
+      <div id="review-content"></div>
+      <div class="btn-row" style="margin-top: 18px;">
+        <button class="btn btn-secondary" onclick="prevReview()">הקודם</button>
+        <button class="btn btn-secondary" onclick="backToResults()">חזרה לתוצאות</button>
+        <button class="btn btn-primary" onclick="nextReview()">הבא</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>מו"פ אמית</footer>
+
+  <script>
+    const letters = ['א', 'ב', 'ג', 'ד'];
+
+    const rawQuestions = [
+      {
+        q: "מה היה הרכוש של האיש העשיר במשל שסיפר נתן לדוד?",
+        source: "פסוק ב'",
+        options: [
+          "כבשה אחת קטנה שגדלה עמו ועם בניו.",
+          "עדר כבשים קטן שנועד להקרבה בבית המקדש.",
+          "צאן ובקר הרבה מאוד.",
+          "שדה כרם יחיד מול ביתו של הרש."
+        ],
+        correct: 2
+      },
+      {
+        q: "כיצד תיאר הכתוב את היחס של האיש הרש אל הכבשה שלו?",
+        source: "פסוק ג'",
+        options: [
+          "הוא מכר אותה לאיש העשיר תמורת מחיר גבוה.",
+          "היא אכלה מפתו ושתתה מכוסו, שכבה בחיקו והייתה לו כבת.",
+          "הוא שמר אותה במכלאה מרוחקת מביתו מחשש לגנבים.",
+          "הוא הקדיש אותה לעולת תמיד כבר ביום שנולדה."
+        ],
+        correct: 1
+      },
+      {
+        q: "מדוע שחט האיש העשיר את כבשתו של הרש, לפי המשל?",
+        source: "פסוק ד'",
+        options: [
+          "משום שהרש סירב להלוות לו כסף לרכישת בהמות.",
+          "משום שכבשותיו שלו היו חולות ולא ראויות לאכילה.",
+          "משום שהגיע אליו אורח והוא חס על צאנו ובקרו להכין לו מזון.",
+          "משום שהרש פלש לשדותיו של האיש העשיר."
+        ],
+        correct: 2
+      },
+      {
+        q: "מה גזר דוד על האיש העשיר מיד לאחר ששמע את המשל, לפני שנתן אמר "אתה האיש"?",
+        source: "פסוקים ה'–ו'",
+        options: [
+          "שישלם ארבעתיים עבור הכבשה, כי לא חמל.",
+          "שיוצא להורג בחרב משום שגזל את רכוש הרש.",
+          "שיגורש מן העיר וכל רכושו יוחרם לטובת הרש.",
+          "שישלם כפל שווי הכבשה ויגיש אשם אל הכהן."
+        ],
+        correct: 0
+      },
+      {
+        q: "אילו טובות מפורשות הזכיר ה' לדוד באמצעות נתן, כדי להראות עד כמה חטאו חמור?",
+        source: "פסוק ח'",
+        options: [
+          "שנתן לו את ממלכת ישראל ויהודה, את בית אדוניו ואת נשי אדוניו בחיקו, ואם מעט – יוסיף לו כהנה וכהנה.",
+          "שנתן לו אוצרות זהב משלמה בנו ושלום מכל אויביו סביב.",
+          "שהבטיח לו כי לעולם לא ימות במלחמה ולא יחלה כל ימיו.",
+          "שהעניק לו את כהונה הגדולה לדורותיו ואת השלטון על עמון."
+        ],
+        correct: 0
+      },
+      {
+        q: "מהי סיבת החטא שנתן מייחס לדוד בפסוק ט'?",
+        source: "פסוק ט'",
+        options: [
+          ""כי קצפת על יואב אשר שלחך אל המלחמה".",
+          ""כי בזית את דבר ה' לעשות הרע בעיניו; את אוריה החתי הכית בחרב ואת אשתו לקחת לך לאשה".",
+          ""כי האמנת לדברי יועציך ולא שמעת לקול הזקנים".",
+          ""כי הבאת את ארון האלוקים אל עיר דוד בלא משפט"."
+        ],
+        correct: 1
+      },
+      {
+        q: "איזה עונש משפחתי וציבורי ניבא נתן לדוד בעקבות חטאו?",
+        source: "פסוקים י'–י"א",
+        options: [
+          "שהארץ תרעש וירושלים תיחרב בימי חייו.",
+          "שלא תסור חרב מבית דוד עד עולם, ושה' יקים עליו רעה מביתו וייקח את נשיו ויתנם לרעהו לעיני השמש הזאת.",
+          "שדוד יודח מן המלוכה לשבע שנים ויחיה במדבר.",
+          "שכל צבא ישראל יובס בידי הפלשתים בתוך שנה."
+        ],
+        correct: 1
+      },
+      {
+        q: "מה אמר דוד לנתן מיד לאחר שנתן הוכיח אותו?",
+        source: "פסוק י"ג",
+        options: [
+          ""לא חטאתי לה', כי לא ידעתי כי אשת אוריה היא".",
+          ""חטאתי לה'".",
+          ""אצום ואלבש שק ארבעים יום עד יעבור זעם".",
+          ""הנה אתן חצי מרכוש המלך לעניים"."
+        ],
+        correct: 1
+      },
+      {
+        q: "מה אמר נתן לדוד בתגובה להודאתו בחטא?",
+        source: "פסוקים י"ג–י"ד",
+        options: [
+          ""גם ה' העביר חטאתך – לא תמות; אך כי נאץ נאצת את איבי ה', גם הבן הילוד לך מות ימות".",
+          ""עליך להקריב עולות ושלמים בגבעון כדי שיסלח לך ה'".",
+          ""תצטרך לשבת בגלות מחוץ לירושלים עד מות הילד".",
+          ""החטא נמחל לגמרי, והילד יחיה וימלוך אחריך"."
+        ],
+        correct: 0
+      },
+      {
+        q: "מה עשה דוד כאשר ה' נגף את הילד שילדה אשת אוריה לדוד?",
+        source: "פסוקים ט"ו–ט"ז",
+        options: [
+          "קרע את בגדיו וציווה להוציא את הילד מן הארמון.",
+          "דרש את האלוקים בעד הנער, צם צום, ובא ולן ושכב ארצה.",
+          "מיהר להכין תכריכים וקבר את הילד עוד לפני שמת.",
+          "שלח את יואב לבקש עצה מנתן הנביא מה לעשות."
+        ],
+        correct: 1
+      },
+      {
+        q: "מדוע שינה דוד את התנהגותו מיד לאחר שנודע לו שהילד מת?",
+        source: "פסוקים כ"ב–כ"ג",
+        options: [
+          "כי כעס על עבדיו שלא שמרו על הילד כראוי.",
+          "כי הבין שצום נוסף כבר לא יוכל להועיל.",
+          ""בעוד הילד חי צמתי ואבכה כי אמרתי מי יודע וחנני ה' וחי הילד; ועתה מת למה זה אני צם, האוכל להשיבו עוד? אני הלך אליו והוא לא ישוב אלי".",
+          "כי נתן הנביא אסר עליו לצום לאחר מות הנער."
+        ],
+        correct: 2
+      },
+      {
+        q: "מה נקרא שמו של הבן השני שנולד לדוד מבת שבע, ומי נתן לו שם נוסף?",
+        source: "פסוקים כ"ד–כ"ה",
+        options: [
+          "נתן שמו, וה' אהבו וקרא שמו ידידיה.",
+          "שלמה שמו, וה' אהבו וקרא שמו ידידיה על ידי נתן הנביא.",
+          "שלמה שמו, ודוד קרא שמו אבשלום.",
+          "יואב שמו, ונתן קרא שמו שלמה."
+        ],
+        correct: 1
+      },
+      {
+        q: "איזו עיר כבש יואב והזמין את דוד לבוא ללכוד אותה כדי שתיקרא על שמו?",
+        source: "פסוקים כ"ו–כ"ח",
+        options: [
+          "חברון.",
+          "גת.",
+          "רבת בני עמון ("עיר המים").",
+          "צידון."
+        ],
+        correct: 2
+      }
+    ];
+
+    let quizData = [];
+    let userAnswers = [];
+    let currentIndex = 0;
+    let reviewIndex = 0;
+    let studentName = "";
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuiz() {
+      const shuffledQs = shuffle(rawQuestions);
+      quizData = shuffledQs.map(item => {
+        const indexedOptions = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.correct
+        }));
+        const shuffledOptions = shuffle(indexedOptions);
+        return {
+          q: item.q,
+          source: item.source,
+          options: shuffledOptions,
+          correctIndex: shuffledOptions.findIndex(o => o.isCorrect)
+        };
+      });
+      userAnswers = new Array(quizData.length).fill(null);
+      currentIndex = 0;
+    }
+
+    function startQuiz() {
+      studentName = document.getElementById('student-name').value.trim();
+      prepareQuiz();
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qObj = quizData[currentIndex];
+      document.getElementById('question-counter').textContent = `שאלה ${currentIndex + 1} מתוך ${quizData.length}`;
+      document.getElementById('source-hint').textContent = `שמואל ב פרק י"ב`;
+      const pct = ((currentIndex) / quizData.length) * 100;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      document.getElementById('question-text').textContent = qObj.q;
+
+      const list = document.getElementById('options-list');
+      list.innerHTML = '';
+
+      qObj.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn' + (userAnswers[currentIndex] === idx ? ' selected' : '');
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+        btn.onclick = () => {
+          userAnswers[currentIndex] = idx;
+          renderQuestion();
+        };
+        list.appendChild(btn);
+      });
+
+      document.getElementById('prev-btn').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+      document.getElementById('next-btn').textContent = currentIndex === quizData.length - 1 ? 'סיום והגשה' : 'הבא';
+      document.getElementById('next-btn').disabled = userAnswers[currentIndex] === null;
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (userAnswers[currentIndex] === null) return;
+      if (currentIndex < quizData.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      let correctCount = 0;
+      quizData.forEach((q, i) => {
+        if (userAnswers[i] === q.correctIndex) correctCount++;
+      });
+
+      const score = Math.round((correctCount / quizData.length) * 100);
+      const circle = document.getElementById('score-circle');
+      circle.className = 'score-circle';
+
+      let title = '';
+      if (score >= 85) {
+        circle.classList.add('score-green');
+        title = 'מצוין! שליטה נהדרת בפשט הפסוקים';
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 120, spread: 75, origin: { y: 0.6 } });
+        }
+      } else if (score >= 60) {
+        circle.classList.add('score-yellow');
+        title = 'עבודה טובה! כדאי לעבור על השאלות שבהן טעית';
+      } else {
+        circle.classList.add('score-red');
+        title = 'כדאי לחזור שוב על הפרק ולנסות מחדש';
+      }
+
+      document.getElementById('result-student-name').textContent = studentName ? `תלמיד/ה: ${studentName}` : 'שמואל ב פרק י"ב';
+      document.getElementById('score-num').textContent = score;
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-summary').textContent = `ענית נכון על ${correctCount} מתוך ${quizData.length} שאלות.`;
+    }
+
+    function openReview() {
+      reviewIndex = 0;
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('review-screen').classList.remove('hidden');
+      renderReview();
+    }
+
+    function renderReview() {
+      const qObj = quizData[reviewIndex];
+      const uAns = userAnswers[reviewIndex];
+      const isOk = uAns === qObj.correctIndex;
+
+      document.getElementById('review-counter').textContent = `שאלה ${reviewIndex + 1} מתוך ${quizData.length} • ${qObj.source}`;
+      const container = document.getElementById('review-content');
+      container.innerHTML = '';
+
+      const box = document.createElement('div');
+      box.className = 'review-item';
+
+      const badge = document.createElement('div');
+      badge.className = 'review-badge ' + (isOk ? 'badge-ok' : 'badge-err');
+      badge.textContent = isOk ? 'תשובה נכונה' : 'תשובה שגויה';
+      box.appendChild(badge);
+
+      const qTitle = document.createElement('div');
+      qTitle.className = 'question-text';
+      qTitle.style.marginBottom = '14px';
+      qTitle.textContent = qObj.q;
+      box.appendChild(qTitle);
+
+      qObj.options.forEach((opt, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option-btn';
+        div.style.cursor = 'default';
+        div.style.marginBottom = '8px';
+        if (idx === qObj.correctIndex) {
+          div.classList.add('correct');
+        } else if (idx === uAns && !isOk) {
+          div.classList.add('wrong');
+        }
+        div.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+        box.appendChild(div);
+      });
+
+      container.appendChild(box);
+    }
+
+    function prevReview() {
+      if (reviewIndex > 0) {
+        reviewIndex--;
+        renderReview();
+      }
+    }
+
+    function nextReview() {
+      if (reviewIndex < quizData.length - 1) {
+        reviewIndex++;
+        renderReview();
+      }
+    }
+
+    function backToResults() {
+      document.getElementById('review-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+    }
+
+    function restartQuiz() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('review-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function downloadScore() {
+      const area = document.getElementById('capture-area');
+      if (typeof html2canvas !== 'function') {
+        alert('לא ניתן להוריד צילום מסך כרגע.');
+        return;
+      }
+      html2canvas(area, { backgroundColor: '#1e3a8a', scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `ציון_שמואל_ב_פרק_יב${studentName ? '_' + studentName : ''}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
